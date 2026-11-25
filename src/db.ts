@@ -2,7 +2,7 @@ import { Pool } from "pg";
 
 const pool = new Pool();
 
-async function listCars() {
+export async function listCars() {
     const result = await pool.query(`
         SELECT c.car_id, b.name AS brand, m.name AS model,
                c.production_year, c.price, c.mileage_km,
@@ -19,15 +19,6 @@ async function listCars() {
     return result.rows;
 }
 
-async function checkConnection () {
-    try {
-        const cars = await listCars();
-        console.table(cars);
-    } catch (error) {
-        console.error("Ошибка подключения: ", error);
-    } finally {
-        await pool.end();
-    }
+export function closeDb() {
+    return pool.end();
 }
-
-void checkConnection();

@@ -6,5 +6,55 @@
 </head>
 <body>
     <h1>Каталог автомобилей</h1>
+    <p id="catalog-status">Загрузка каталога…</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Марка</th>
+            <th>Модель</th>
+            <th>Год выпуска</th>
+            <th>Цена, ₽</th>
+            <th>Пробег, км</th>
+            <th>Цвет</th>
+            <th>Кузов</th>
+            <th>Сегмент</th>
+        </tr>
+    </thead>
+    <tbody id="catalog-rows"></tbody>
+</table>
+
+<script>
+    async function showCars() {
+        const status = document.getElementById("catalog-status");
+        const tableBody = document.getElementById("catalog-rows");
+
+        const fields = [
+            "car_id", "brand", "model", "production_year", "price",
+            "mileage_km", "color", "body_type", "segment"
+        ];
+
+        try {
+            const cars = await window.catalog.listCars();
+
+            for (const car of cars) {
+                const row = tableBody.insertRow();
+
+                for (const field of fields) {
+                    const cell = row.insertCell();
+                    cell.textContent = car[field] ?? "—";
+                }
+            }
+
+            status.textContent = "";
+        } catch (error) {
+            status.textContent = "Не удалось загрузить каталог.";
+            console.error(error);
+        }
+    }
+
+    showCars();
+</script>
 </body>
 </html>
