@@ -1,11 +1,16 @@
-﻿{
+{
   "compilerOptions": {
     "target": "ES2022",
     "module": "Node16",
     "rootDir": ".",
     "outDir": "dist",
     "strict": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["main.ts"]
+  "include": [
+    "main.ts",
+    "src/check-db.ts"
+  ]
 }

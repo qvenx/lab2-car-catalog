@@ -22,7 +22,6 @@
                     <option value="model">Модель</option>
                     <option value="year">Год выпуска</option>
                     <option value="price">Цена</option>
-                    <option value="mileage">Пробег</option>
                     <option value="color">Цвет</option>
                     <option value="body">Кузов</option>
                     <option value="segment">Сегмент</option>
@@ -36,6 +35,12 @@
             </label>
             <label>Цена до, ₽
                 <input name="maxPrice" type="number" min="0" step="any">
+            </label>
+            <label>Год от
+                <input name="minYear" type="number" min="1886" max="2100" step="1">
+            </label>
+            <label>Год до
+                <input name="maxYear" type="number" min="1886" max="2100" step="1">
             </label>
             <label>Сортировка
                 <select name="sort">
@@ -63,10 +68,9 @@
                         <th scope="col">Модель</th>
                         <th scope="col">Год</th>
                         <th scope="col">Цена, ₽</th>
-                        <th scope="col">Пробег, км</th>
-                        <th scope="col">Цвет</th>
                         <th scope="col">Кузов</th>
                         <th scope="col">Сегмент</th>
+                        <th scope="col">Цвет</th>
                         <th scope="col">Действия</th>
                     </tr>
                 </thead>
@@ -83,9 +87,8 @@
                 <label>Модель <input name="model" required></label>
                 <label>Кузов <input name="bodyType" list="body-types" required></label>
                 <label>Сегмент <input name="segment" list="segments" required></label>
-                <label>Год выпуска <input name="year" type="number" min="1" max="9999" required></label>
+                <label>Год выпуска <input name="year" type="number" min="1886" max="2100" required></label>
                 <label>Цена, ₽ <input name="price" type="number" min="0" step="any" required></label>
-                <label>Пробег, км <input name="mileage" type="number" min="0" required></label>
                 <label>Цвет <input name="color" list="colors"></label>
                 <p id="form-error" role="alert"></p>
                 <div class="actions">
@@ -101,7 +104,7 @@
     </dialog>
 
     <dialog id="lookup-editor" aria-labelledby="lookup-title">
-        <h2 id="lookup-title">Добавить в справочник</h2>
+        <h2 id="lookup-title">Справочники</h2>
         <form id="lookup-form">
             <fieldset>
                 <label>Справочник
@@ -112,8 +115,14 @@
                         <option value="segment">Сегмент</option>
                     </select>
                 </label>
-                <label>Значение <input name="lookupValue" required></label>
-                <p id="lookup-status" role="status"></p>
+                <label>Значение <input name="lookupValue"></label>
+                <p id="lookup-status" role="alert" aria-live="assertive"></p>
+                <div class="lookup-list-wrap">
+                    <table aria-label="Значения справочника">
+                        <thead><tr><th>Значение</th><th>Использование</th><th>Действие</th></tr></thead>
+                        <tbody id="lookup-list"></tbody>
+                    </table>
+                </div>
                 <div class="actions">
                     <button class="primary" type="submit">Добавить</button>
                     <button id="close-lookups" type="button">Закрыть</button>

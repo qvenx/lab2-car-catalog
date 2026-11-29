@@ -3,6 +3,8 @@ const { ipcRenderer } = require("electron");
 const catalog = {
     list: (filters) => ipcRenderer.invoke("cars:list", filters),
     options: () => ipcRenderer.invoke("cars:options"),
+    lookups: (table) => ipcRenderer.invoke("lookups:list", table),
+    deleteLookup: (table, id) => ipcRenderer.invoke("lookups:delete", table, id),
     addLookup: (table, name) => ipcRenderer.invoke("lookups:add", table, name),
     save: (car) => ipcRenderer.invoke("cars:save", car),
     remove: (id) => ipcRenderer.invoke("cars:delete", id),
@@ -23,12 +25,13 @@ window.addEventListener("DOMContentLoaded", () => {
     const lookupForm = document.querySelector("#lookup-form");
     const lookupFields = lookupForm.querySelector("fieldset");
     const lookupStatus = document.querySelector("#lookup-status");
+    const lookupList = document.querySelector("#lookup-list");
 
     const columns = [
         "car_id", "brand", "model", "production_year", "price",
-        "mileage_km", "color", "body_type", "segment"
+        "body_type", "segment", "color"
     ];
-    const emptyFilters = { field: "", query: "", minPrice: "", maxPrice: "", sort: "" };
+    const emptyFilters = { field: "", query: "", minPrice: "", maxPrice: "", minYear: "", maxYear: "", sort: "" };
     let filters = emptyFilters;
     let editingId = null;
 
@@ -42,6 +45,8 @@ window.addEventListener("DOMContentLoaded", () => {
 
     async function loadCars(message = "") {
         main.inert = true;
+        statusLine.classList.remove("error");
+        statusLine.setAttribute("role", "status");
         statusLine.textContent = "Загрузка данных...";
 
         try {
@@ -84,11 +89,20 @@ window.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        if (fields.minYear.valueAsNumber > fields.maxYear.valueAsNumber) {
+            statusLine.classList.add("error");
+            statusLine.setAttribute("role", "alert");
+            statusLine.textContent = `Некорректный диапазон лет: год «от» (${fields.minYear.value}) не может быть больше года «до» (${fields.maxYear.value}). Исправьте диапазон и повторите поиск.`;
+            return;
+        }
+
         filters = {
             field: fields.field.value,
             query: fields.query.value.trim(),
             minPrice: fields.minPrice.value,
             maxPrice: fields.maxPrice.value,
+            minYear: fields.minYear.value,
+            maxYear: fields.maxYear.value,
             sort: fields.sort.value
         };
         void loadCars();
@@ -121,10 +135,9 @@ window.addEventListener("DOMContentLoaded", () => {
             fields.model.value = car?.model ?? "";
             fields.bodyType.value = car?.body_type ?? "";
             fields.segment.value = car?.segment ?? "";
-            fields.color.value = car?.color ?? "";
             fields.year.value = car?.production_year ?? "";
             fields.price.value = car?.price ?? "";
-            fields.mileage.value = car?.mileage_km ?? "";
+            fields.color.value = car?.color ?? "";
             editor.showModal();
         } catch (error) {
             statusLine.textContent = "Не удалось загрузить справочники.";
@@ -145,7 +158,6 @@ window.addEventListener("DOMContentLoaded", () => {
             segment: fields.segment.value.trim(),
             year: fields.year.valueAsNumber,
             price: fields.price.value,
-            mileage: fields.mileage.valueAsNumber,
             color: fields.color.value.trim()
         };
 
@@ -189,10 +201,52 @@ window.addEventListener("DOMContentLoaded", () => {
 
     add.addEventListener("click", () => openEditor());
     document.querySelector("#cancel").addEventListener("click", () => editor.close());
+    function lookupMessage(message, error = false) {
+        lookupStatus.textContent = message;
+        lookupStatus.classList.toggle("error", error);
+    }
+
+    async function loadLookups(message = "", error = false) {
+        lookupFields.disabled = true;
+        lookupList.replaceChildren();
+        try {
+            const table = lookupForm.elements.lookupTable.value;
+            const entries = await catalog.lookups(table);
+            for (const entry of entries) {
+                const row = lookupList.insertRow();
+                row.insertCell().textContent = entry.name;
+                row.insertCell().textContent = entry.used ? "Используется" : "Не используется";
+                const remove = button("Удалить", async () => {
+                    if (!window.confirm("Вы действительно хотите удалить «" + entry.name + "» из справочника?")) return;
+                    lookupFields.disabled = true;
+                    try {
+                        const result = await catalog.deleteLookup(table, entry.id);
+                        await loadLookups(result.ok ? "Значение удалено." : result.message, !result.ok);
+                    } catch (error) {
+                        lookupMessage("Не удалось удалить значение. Проверьте подключение к базе.", true);
+                    } finally {
+                        lookupFields.disabled = false;
+                    }
+                });
+                remove.setAttribute("aria-label", "Удалить «" + entry.name + "»");
+                row.insertCell().append(remove);
+            }
+            lookupMessage(message || (entries.length ? "" : "Справочник пуст."), error);
+        } catch (error) {
+            lookupMessage("Не удалось загрузить справочник.", true);
+        } finally {
+            lookupFields.disabled = false;
+        }
+    }
+
     document.querySelector("#open-lookups").addEventListener("click", () => {
         lookupForm.reset();
-        lookupStatus.textContent = "";
+        lookupMessage("");
         lookupEditor.showModal();
+        void loadLookups();
+    });
+    lookupForm.elements.lookupTable.addEventListener("change", () => {
+        void loadLookups();
     });
     document.querySelector("#close-lookups").addEventListener("click", () => lookupEditor.close());
     lookupEditor.addEventListener("cancel", (event) => {
@@ -203,7 +257,7 @@ window.addEventListener("DOMContentLoaded", () => {
         const { lookupTable, lookupValue } = lookupForm.elements;
         const name = lookupValue.value.trim();
         if (!name) {
-            lookupStatus.textContent = "Введите значение.";
+            lookupMessage("Введите значение.", true);
             return;
         }
 
@@ -211,10 +265,10 @@ window.addEventListener("DOMContentLoaded", () => {
         lookupStatus.textContent = "";
         try {
             await catalog.addLookup(lookupTable.value, name);
-            lookupStatus.textContent = "Значение сохранено.";
+            await loadLookups("Значение сохранено.");
             lookupValue.value = "";
         } catch (error) {
-            lookupStatus.textContent = "Не удалось сохранить значение.";
+            lookupMessage("Не удалось сохранить значение.", true);
             console.error(error);
         } finally {
             lookupFields.disabled = false;

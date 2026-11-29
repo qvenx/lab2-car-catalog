@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnvFile } from "node:process";
-import { addLookup, deleteCar, listCars, listOptions, saveCar } from "./src/db";
+import { listLookups, deleteLookup, addLookup, deleteCar, listCars, listOptions, saveCar } from "./src/db";
 
 app.whenReady().then(() => {
     const envPath = join(app.getAppPath(), ".env");
@@ -10,6 +10,15 @@ app.whenReady().then(() => {
 
     ipcMain.handle("cars:list", (_, filters) => listCars(filters));
     ipcMain.handle("cars:options", () => listOptions());
+    ipcMain.handle("lookups:list", (_, table) => listLookups(table));
+    ipcMain.handle("lookups:delete", async (_, table, id) => {
+        try {
+            await deleteLookup(table, id);
+            return { ok: true };
+        } catch (error) {
+            return { ok: false, message: error instanceof Error ? error.message : "Не удалось удалить значение." };
+        }
+    });
     ipcMain.handle("lookups:add", (_, table, name) => addLookup(table, name));
     ipcMain.handle("cars:save", (_, car) => saveCar(car));
     ipcMain.handle("cars:delete", (_, id) => deleteCar(id));

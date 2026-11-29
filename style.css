@@ -71,3 +71,7 @@ dialog {
 dialog::backdrop { background: #0007; }
 dialog label { margin-bottom: 10px; }
 #form-error:empty { display: none; }
+
+#lookup-editor { width: min(680px, 94vw); }
+.lookup-list-wrap { max-height: 300px; overflow: auto; margin-bottom: 14px; border: 1px solid #ccc; border-radius: 5px; }
+#status.error, #lookup-status.error { color: #a40000; font-weight: 600; }
