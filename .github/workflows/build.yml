@@ -6,11 +6,35 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
+
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+
       - run: npm ci
       - run: npm run build
+
+      - name: Подготовить приложение для Windows
+        shell: bash
+        run: |
+          mkdir -p release
+          cp -R node_modules/electron/dist/. release/
+          mv release/electron.exe release/CarCatalog.exe
+
+          mkdir -p release/resources/app
+          cp -R dist sql release/resources/app/
+          cp package.json package-lock.json index.html renderer.js style.css release/resources/app/
+          cp .env.example release/resources/app/env.example
+
+          cd release/resources/app
+          npm ci --omit=dev
+
+      - name: Загрузить сборку
+        uses: actions/upload-artifact@v7
+        with:
+          name: CarCatalog-Windows
+          path: release/
+          if-no-files-found: error
