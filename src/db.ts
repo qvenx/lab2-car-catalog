@@ -194,18 +194,71 @@ export async function saveCar(car: CarInput) {
                 VALUES ($1, $2, $3, $4)
             `, values);
         } else {
-            const result = await client.query(`
-                UPDATE public."Car" SET model_id = $1, car_year = $2, car_price = $3, color_id = $4
+            const previous = await client.query(`
+                SELECT model_id
+                FROM public."Car"
+                WHERE car_id = $1
+                FOR UPDATE
+            `, [car.id]);
+
+            if (previous.rowCount === 0) {
+                throw new Error("Автомобиль уже удалён.");
+            }
+
+            await client.query(`
+                UPDATE public."Car"
+                SET model_id = $1,
+                    car_year = $2,
+                    car_price = $3,
+                    color_id = $4
                 WHERE car_id = $5
             `, [...values, car.id]);
-            if (result.rowCount === 0) throw new Error("Автомобиль уже удалён.");
+
+            await deleteUnusedModel(
+                client,
+                previous.rows[0].model_id
+            );
         }
     });
 }
 
+async function deleteUnusedModel(
+    client: PoolClient,
+    modelId: number
+) {
+    await client.query(`
+        DELETE FROM public."Model" AS m
+        WHERE m.model_id = $1
+        AND NOT EXISTS (
+            SELECT 1
+            FROM public."Car" AS c
+            WHERE c.model_id = m.model_id
+        )
+    `, [modelId]);
+}
+
 export async function deleteCar(id: number) {
-    const result = await pool.query('DELETE FROM public."Car" WHERE car_id = $1', [id]);
-    if (result.rowCount === 0) throw new Error("Автомобиль уже удалён.");
+    await inTransaction(async (client) => {
+        await client.query(`
+            LOCK TABLE public."Model"
+            IN SHARE ROW EXCLUSIVE MODE
+        `);
+
+        const result = await client.query(`
+            DELETE FROM public."Car"
+            WHERE car_id = $1
+            RETURNING model_id
+        `, [id]);
+
+        if (result.rowCount === 0) {
+            throw new Error("Автомобиль уже удалён.");
+        }
+
+        await deleteUnusedModel(
+            client,
+            result.rows[0].model_id
+        );
+    });
 }
 
 export function closeDb() {
