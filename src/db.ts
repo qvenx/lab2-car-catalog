@@ -1,6 +1,11 @@
 import { Pool, type PoolClient } from "pg";
 
-const pool = new Pool({ connectionTimeoutMillis: 4000, statement_timeout: 6000, allowExitOnIdle: true });
+const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: 4000,
+    statement_timeout: 6000,
+    allowExitOnIdle: true
+});
 pool.on("error", (error) => console.error(error.message));
 
 export type Filters = {
@@ -263,4 +268,23 @@ export async function deleteCar(id: number) {
 
 export function closeDb() {
     return pool.end();
+}
+
+export async function checkDatabase() {
+    await pool.query('SELECT car_id FROM public."Car" LIMIT 1');
+}
+
+export async function initializeDatabase(scripts: string[]) {
+    await inTransaction(async (client) => {
+        await client.query("SELECT pg_advisory_xact_lock(128154, 1)");
+        const result = await client.query(`SELECT to_regclass('public."Car"') AS catalog`);
+        if (result.rows[0].catalog) return;
+        for (const script of scripts) {
+            const sql = script
+                .replace(/^\\(?:un)?restrict.*$/gm, "")
+                .replace(/^SET /gm, "SET LOCAL ")
+                .replace("set_config('search_path', '', false)", "set_config('search_path', '', true)");
+            await client.query(sql);
+        }
+    });
 }

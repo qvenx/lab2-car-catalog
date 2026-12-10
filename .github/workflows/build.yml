@@ -29,6 +29,8 @@ jobs:
         run: npm version "1.0.$env:GITHUB_RUN_NUMBER" --no-git-tag-version
 
       - run: npm run build:windows
+        env:
+          CATALOG_API_URL: ${{ vars.CATALOG_API_URL }}
 
       - name: Сохранить установщик и информацию об обновлении
         uses: actions/upload-artifact@v7

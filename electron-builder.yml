@@ -4,6 +4,8 @@ directories:
   output: release
 files:
   - dist/main.js
+  - dist/catalog-api.json
+  - api-client.js
   - dist/src/db.js
   - index.html
   - renderer.js

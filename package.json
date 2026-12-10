@@ -8,8 +8,10 @@
     "start": "tsc && electron .",
     "build": "tsc && node --check renderer.js",
     "check-db": "npm run build && node --env-file=.env dist/src/check-db.js",
-    "build:web": "node --check renderer.js && node --check web/demo.js && node scripts/build-web.mjs",
-    "build:windows": "npm run build && electron-builder --win nsis --x64 --publish never"
+    "build:web": "node --check renderer.js && node --check web/demo.js && node --check api-client.js && node scripts/build-web.mjs",
+    "build:windows": "npm run build && node scripts/configure-desktop.mjs && electron-builder --win nsis --x64 --publish never",
+    "start:api": "node --env-file-if-exists=.env dist/src/api.js",
+    "build:server": "npm run build && npm run build:web"
   },
   "keywords": [],
   "author": "",

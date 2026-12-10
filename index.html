@@ -10,7 +10,10 @@
 <body>
     <header>
         <h1>Каталог автомобилей</h1>
-        <button id="exit" type="button">Выход</button>
+        <div class="actions">
+            <button id="unlock" type="button" hidden>Войти для редактирования</button>
+            <button id="exit" type="button">Выход</button>
+        </div>
     </header>
     <main>
         <form id="search">
@@ -128,6 +131,17 @@
                     <button id="close-lookups" type="button">Закрыть</button>
                 </div>
             </fieldset>
+        </form>
+    </dialog>
+    <dialog id="access-editor" aria-labelledby="access-title">
+        <h2 id="access-title">Доступ к редактированию</h2>
+        <form id="access-form">
+            <label>Ключ редактирования <input name="key" type="password" maxlength="256" required></label>
+            <p id="access-error" role="alert"></p>
+            <div class="actions">
+                <button class="primary" type="submit">Войти</button>
+                <button id="close-access" type="button">Отмена</button>
+            </div>
         </form>
     </dialog>
 </body>

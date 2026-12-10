@@ -11,6 +11,7 @@
   },
   "include": [
     "main.ts",
-    "src/check-db.ts"
+    "src/check-db.ts",
+    "src/api.ts"
   ]
 }

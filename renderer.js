@@ -1,6 +1,8 @@
 function desktopCatalog() {
     const { ipcRenderer } = require("electron");
+    const remote = new URLSearchParams(window.location.search).get("mode") === "api";
     return {
+        ...(remote ? { readOnly: true, unlock: (key) => ipcRenderer.invoke("catalog:unlock", key) } : {}),
         list: (filters) => ipcRenderer.invoke("cars:list", filters),
         options: () => ipcRenderer.invoke("cars:options"),
         lookups: (table) => ipcRenderer.invoke("lookups:list", table),
@@ -29,8 +31,11 @@ window.addEventListener("DOMContentLoaded", () => {
     const lookupFields = lookupForm.querySelector("fieldset");
     const lookupStatus = document.querySelector("#lookup-status");
     const lookupList = document.querySelector("#lookup-list");
-    const readOnly = catalog.readOnly === true;
-    const modeMessage = readOnly ? "Демонстрационные данные. Редактирование доступно в приложении Windows." : "";
+    let readOnly = catalog.readOnly === true;
+    const remote = typeof catalog.unlock === "function";
+    const modeMessage = () => readOnly
+        ? (remote ? "Войдите для редактирования." : "Демонстрационные данные. Редактирование доступно в приложении Windows.")
+        : "";
 
     if (readOnly) {
         lookupForm.elements.lookupValue.disabled = true;
@@ -79,12 +84,13 @@ window.addEventListener("DOMContentLoaded", () => {
             }
 
             const count = cars.length ? "Записей: " + cars.length : "Автомобили не найдены.";
-            statusLine.textContent = [message, count, modeMessage].filter(Boolean).join(" ");
+            statusLine.textContent = [message, count, modeMessage()].filter(Boolean).join(" ");
             add.disabled = readOnly;
         } catch (error) {
             body.replaceChildren();
             add.disabled = true;
-            const hint = readOnly ? "" : "Проверьте подключение к PostgreSQL и нажмите «Найти».";
+            const hint = remote ? "Проверьте подключение к серверу и повторите поиск." :
+                readOnly ? "" : "Проверьте подключение к PostgreSQL и нажмите «Найти».";
             statusLine.textContent = [message, "Не удалось загрузить каталог.", hint].filter(Boolean).join(" ");
             console.error(error);
         } finally {
@@ -243,7 +249,7 @@ window.addEventListener("DOMContentLoaded", () => {
                 remove.setAttribute("aria-label", "Удалить «" + entry.name + "»");
                 row.insertCell().append(remove);
             }
-            lookupMessage(message || (entries.length ? modeMessage : "Справочник пуст."), error);
+            lookupMessage(message || (entries.length ? modeMessage() : "Справочник пуст."), error);
         } catch (error) {
             lookupMessage("Не удалось загрузить справочник.", true);
         } finally {
@@ -288,6 +294,37 @@ window.addEventListener("DOMContentLoaded", () => {
             lookupValue.focus();
         }
     });
+    if (remote) {
+        const unlock = document.querySelector("#unlock");
+        const dialog = document.querySelector("#access-editor");
+        const form = document.querySelector("#access-form");
+        const errorLine = document.querySelector("#access-error");
+        const submit = form.querySelector('button[type="submit"]');
+        unlock.hidden = false;
+        unlock.addEventListener("click", () => {
+            errorLine.textContent = "";
+            dialog.showModal();
+        });
+        document.querySelector("#close-access").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("close", () => form.reset());
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            submit.disabled = true;
+            try {
+                await catalog.unlock(form.elements.key.value);
+                readOnly = false;
+                lookupForm.elements.lookupValue.disabled = false;
+                lookupForm.querySelector('button[type="submit"]').disabled = false;
+                unlock.hidden = true;
+                dialog.close();
+                await loadCars();
+            } catch {
+                errorLine.textContent = "Не удалось войти. Проверьте ключ и подключение к серверу.";
+            } finally {
+                submit.disabled = false;
+            }
+        });
+    }
     document.querySelector("#exit")?.addEventListener("click", () => catalog.exit());
     void loadCars();
 }, { once: true });
