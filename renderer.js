@@ -241,4 +241,53 @@ window.addEventListener("DOMContentLoaded", () => {
                     }
                 }, readOnly);
                 remove.setAttribute("aria-label", "Удалить «" + entry.name + "»");
-              
+                row.insertCell().append(remove);
+            }
+            lookupMessage(message || (entries.length ? modeMessage : "Справочник пуст."), error);
+        } catch (error) {
+            lookupMessage("Не удалось загрузить справочник.", true);
+        } finally {
+            lookupFields.disabled = false;
+        }
+    }
+
+    document.querySelector("#open-lookups").addEventListener("click", () => {
+        lookupForm.reset();
+        lookupMessage("");
+        lookupEditor.showModal();
+        void loadLookups();
+    });
+    lookupForm.elements.lookupTable.addEventListener("change", () => {
+        void loadLookups();
+    });
+    document.querySelector("#close-lookups").addEventListener("click", () => lookupEditor.close());
+    lookupEditor.addEventListener("cancel", (event) => {
+        if (lookupFields.disabled) event.preventDefault();
+    });
+    lookupForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (readOnly) return;
+        const { lookupTable, lookupValue } = lookupForm.elements;
+        const name = lookupValue.value.trim();
+        if (!name) {
+            lookupMessage("Введите значение.", true);
+            return;
+        }
+
+        lookupFields.disabled = true;
+        lookupStatus.textContent = "";
+        try {
+            await catalog.addLookup(lookupTable.value, name);
+            await loadLookups("Значение сохранено.");
+            lookupValue.value = "";
+        } catch (error) {
+            lookupMessage("Не удалось сохранить значение.", true);
+            console.error(error);
+        } finally {
+            lookupFields.disabled = false;
+            lookupValue.focus();
+        }
+    });
+    document.querySelector("#exit")?.addEventListener("click", () => catalog.exit());
+    void loadCars();
+}, { once: true });

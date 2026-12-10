@@ -6,9 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "tsc && electron .",
-    "build": "tsc",
+    "build": "tsc && node --check renderer.js",
     "check-db": "npm run build && node --env-file=.env dist/src/check-db.js",
-    "build:web": "node scripts/build-web.mjs",
+    "build:web": "node --check renderer.js && node --check web/demo.js && node scripts/build-web.mjs",
     "build:windows": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
   "keywords": [],
