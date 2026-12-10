@@ -1,13 +1,15 @@
 {
   "name": "lab2",
   "version": "1.0.0",
-  "description": "",
+  "description": "Каталог автомобилей",
   "main": "dist/main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "tsc && electron .",
     "build": "tsc",
-    "check-db": "npm run build && node --env-file=.env dist/src/check-db.js"
+    "check-db": "npm run build && node --env-file=.env dist/src/check-db.js",
+    "build:web": "node scripts/build-web.mjs",
+    "build:windows": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
   "keywords": [],
   "author": "",
@@ -16,10 +18,13 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "@types/semver": "7.8.0",
     "electron": "^45.4.1",
+    "electron-builder": "26.18.0",
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "electron-updater": "6.8.11",
     "pg": "^8.23.1"
   }
 }

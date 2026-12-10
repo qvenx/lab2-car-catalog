@@ -1,0 +1,26 @@
+appId: io.github.qvenx.CarCatalog
+productName: CarCatalog
+directories:
+  output: release
+files:
+  - dist/main.js
+  - dist/src/db.js
+  - index.html
+  - renderer.js
+  - style.css
+extraResources:
+  - from: .env.example
+    to: env.example
+  - from: sql
+    to: sql
+win:
+  target: nsis
+  artifactName: CarCatalog-Setup.exe
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  differentialPackage: false
+publish:
+  provider: github
+  owner: qvenx
+  repo: lab2-car-catalog

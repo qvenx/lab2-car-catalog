@@ -1,12 +1,16 @@
 import { app, BrowserWindow, ipcMain } from "electron";
+import { autoUpdater } from "electron-updater";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadEnvFile } from "node:process";
 import { listLookups, deleteLookup, addLookup, deleteCar, listCars, listOptions, saveCar } from "./src/db";
 
-app.whenReady().then(() => {
-    const envPath = join(app.getAppPath(), ".env");
-    if (existsSync(envPath)) loadEnvFile(envPath);
+app.setName("CarCatalog");
+
+app.whenReady().then(async () => {
+    const envPath = [join(app.getPath("userData"), ".env"), join(app.getAppPath(), ".env")]
+        .find((path) => existsSync(path));
+    if (envPath) loadEnvFile(envPath);
 
     ipcMain.handle("cars:list", (_, filters) => listCars(filters));
     ipcMain.handle("cars:options", () => listOptions());
@@ -37,7 +41,15 @@ app.whenReady().then(() => {
         if (event.level === "error") console.error(event.message);
     });
     window.setMenuBarVisibility(false);
-    return window.loadFile(join(app.getAppPath(), "index.html"));
+    await window.loadFile(join(app.getAppPath(), "index.html"));
+
+    if (process.platform === "win32" && app.isPackaged) {
+        autoUpdater.disableDifferentialDownload = true;
+        autoUpdater.on("error", (error) => console.error("Не удалось обновить приложение:", error));
+        void autoUpdater.checkForUpdates().catch(() => {
+            // The updater reports this failure through its error event.
+        });
+    }
 }).catch((error) => {
     console.error("Ошибка запуска приложения:", error);
     app.exit(1);

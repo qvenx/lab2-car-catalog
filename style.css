@@ -27,7 +27,7 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 label { display: grid; gap: 5px; }
 .query { flex: 1 1 155px; }
 #search input[type="number"] { width: 102px; }
-input, select, button {
+input, select, button, .download-windows {
     box-sizing: border-box;
     min-width: 0;
     min-height: 36px;
@@ -39,8 +39,15 @@ input, select, button {
     font: inherit;
 }
 
+.download-windows {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+header:has(.download-windows) { flex-wrap: wrap; }
 button { cursor: pointer; }
-button:hover { background: #eee; }
+button:hover, .download-windows:hover { background: #eee; }
 button:disabled { cursor: default; opacity: .55; }
 .primary { color: white; border-color: black; background: black; }
 .primary:hover { background: #333; }
