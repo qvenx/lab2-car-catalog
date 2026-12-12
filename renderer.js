@@ -21,6 +21,10 @@ window.addEventListener("DOMContentLoaded", () => {
     const search = document.querySelector("#search");
     const body = document.querySelector("#cars");
     const statusLine = document.querySelector("#status");
+    const catalogCount = document.querySelector("#catalog-count");
+    const countValue = catalogCount?.querySelector("strong");
+    const countLabel = catalogCount?.querySelector("span");
+    const pluralRules = new Intl.PluralRules("ru");
     const add = document.querySelector("#add");
     const editor = document.querySelector("#editor");
     const carForm = document.querySelector("#car-form");
@@ -59,11 +63,19 @@ window.addEventListener("DOMContentLoaded", () => {
         return element;
     }
 
+    function setCatalogCount(total, label) {
+        if (!catalogCount) return;
+        const names = { one: "машина", few: "машины", many: "машин", other: "машин" };
+        countValue.textContent = total === null ? "—" : `${total} ${names[pluralRules.select(total)]}`;
+        countLabel.textContent = label;
+    }
+
     async function loadCars(message = "") {
         main.inert = true;
         statusLine.classList.remove("error");
         statusLine.setAttribute("role", "status");
-        statusLine.textContent = "Загрузка данных...";
+        statusLine.textContent = catalogCount ? "" : "Загрузка данных...";
+        setCatalogCount(null, "Загрузка каталога");
 
         try {
             const cars = await catalog.list(filters);
@@ -83,7 +95,9 @@ window.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            const count = cars.length ? "Записей: " + cars.length : "Автомобили не найдены.";
+            const filtered = Boolean(filters.query || filters.minPrice || filters.maxPrice || filters.minYear || filters.maxYear);
+            setCatalogCount(cars.length, filtered ? "по фильтрам" : "в каталоге");
+            const count = !cars.length ? "Автомобили не найдены." : catalogCount ? "" : "Записей: " + cars.length;
             statusLine.textContent = [message, count, modeMessage()].filter(Boolean).join(" ");
             add.disabled = readOnly;
         } catch (error) {
@@ -91,6 +105,11 @@ window.addEventListener("DOMContentLoaded", () => {
             add.disabled = true;
             const hint = remote ? "Проверьте подключение к серверу и повторите поиск." :
                 readOnly ? "" : "Проверьте подключение к PostgreSQL и нажмите «Найти».";
+            if (catalogCount) {
+                setCatalogCount(null, "Каталог недоступен");
+                statusLine.classList.add("error");
+                statusLine.setAttribute("role", "alert");
+            }
             statusLine.textContent = [message, "Не удалось загрузить каталог.", hint].filter(Boolean).join(" ");
             console.error(error);
         } finally {
@@ -102,6 +121,10 @@ window.addEventListener("DOMContentLoaded", () => {
         event.preventDefault();
         const fields = search.elements;
         if (fields.minPrice.valueAsNumber > fields.maxPrice.valueAsNumber) {
+            if (catalogCount) {
+                statusLine.classList.add("error");
+                statusLine.setAttribute("role", "alert");
+            }
             statusLine.textContent = "Цена «от» должна быть меньше цены «до» или равна ей.";
             return;
         }
