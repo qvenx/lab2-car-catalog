@@ -26,6 +26,7 @@ const rendererName = asset("renderer", "js", renderer);
 const adapterName = asset(api ? "api-client" : "demo", "js", adapter);
 
 html = html
+    .replace('<html lang="ru">', '<html lang="ru" data-surface="web">')
     .replace("default-src 'none'; style-src file:; form-action 'none'", policy)
     .replace('href="style.css"', `href="./${stylesName}"`)
     .replace('</head>', `${api ? `    <meta name="catalog-api" content="${api}">\n` : ""}    <script defer src="./${adapterName}"></script>\n    <script defer src="./${rendererName}"></script>\n</head>`)

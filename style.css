@@ -1,8 +1,23 @@
 :root {
     font: 15px system-ui, sans-serif;
-    color: black;
-    background: white;
-    accent-color: black;
+    color: var(--catalog-text, black);
+    background: var(--catalog-bg, white);
+    accent-color: var(--catalog-accent, black);
+}
+
+
+:root[data-surface="web"] {
+    color-scheme: dark;
+    --catalog-bg: #111417;
+    --catalog-panel: #1c2228;
+    --catalog-raised: #272f37;
+    --catalog-line: #3a444d;
+    --catalog-control-line: #697682;
+    --catalog-text: #f2f0ea;
+    --catalog-muted: #abb5bf;
+    --catalog-accent: #f2b84b;
+    --catalog-accent-hover: #ffd078;
+    --catalog-error: #ff9b96;
 }
 
 body { max-width: 1260px; margin: auto; padding: 26px; }
@@ -19,23 +34,23 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
     flex-wrap: wrap;
     gap: 10px;
     padding: 14px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--catalog-line, #ccc);
     border-radius: 7px;
-    background: white;
+    background: var(--catalog-panel, white);
 }
 
-label { display: grid; gap: 5px; }
+label { display: grid; gap: 5px; color: var(--catalog-muted, inherit); }
 .query { flex: 1 1 155px; }
 #search input[type="number"] { width: 102px; }
 input, select, button, .download-windows {
     box-sizing: border-box;
     min-width: 0;
     min-height: 36px;
-    border: 1px solid #999;
+    border: 1px solid var(--catalog-control-line, #999);
     border-radius: 5px;
     padding: 6px 9px;
-    color: inherit;
-    background: white;
+    color: var(--catalog-text, inherit);
+    background: var(--catalog-bg, white);
     font: inherit;
 }
 
@@ -47,19 +62,24 @@ input, select, button, .download-windows {
 
 header:has(.download-windows) { flex-wrap: wrap; }
 button { cursor: pointer; }
-button:hover, .download-windows:hover { background: #eee; }
+button:hover, .download-windows:hover { background: var(--catalog-raised, #eee); }
 button:disabled { cursor: default; opacity: .55; }
-.primary { color: white; border-color: black; background: black; }
-.primary:hover { background: #333; }
-:focus-visible { outline: 2px solid black; outline-offset: 2px; }
-::selection { color: white; background: black; }
+.primary {
+    color: var(--catalog-bg, white);
+    border-color: var(--catalog-accent, black);
+    background: var(--catalog-accent, black);
+}
+.primary:hover { background: var(--catalog-accent-hover, #333); }
+:focus-visible { outline: 2px solid var(--catalog-accent, black); outline-offset: 2px; }
+::selection { color: var(--catalog-bg, white); background: var(--catalog-accent, black); }
 
 .catalog-bar { margin: 14px 0; }
-.catalog-bar p { margin: 0; }
-.table-wrap { overflow: auto; border: 1px solid #ccc; border-radius: 7px; }
-table { width: 100%; border-collapse: collapse; background: white; }
-th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
-th { background: #eee; font-size: 14px; }
+.catalog-bar p { margin: 0; color: var(--catalog-muted, inherit); }
+.table-wrap { overflow: auto; border: 1px solid var(--catalog-line, #ccc); border-radius: 7px; }
+table { width: 100%; border-collapse: collapse; background: var(--catalog-panel, white); }
+th, td { padding: 10px; border-bottom: 1px solid var(--catalog-line, #ddd); text-align: left; }
+th { background: var(--catalog-raised, #eee); font-size: 14px; }
+:root[data-surface="web"] tbody tr:hover { background: var(--catalog-raised); }
 td:last-child { white-space: nowrap; }
 td.actions { display: table-cell; }
 td.actions button + button { margin-left: 6px; }
@@ -70,8 +90,8 @@ dialog {
     width: min(440px, 90vw);
     padding: 22px;
     color: inherit;
-    background: white;
-    border: 1px solid #999;
+    background: var(--catalog-panel, white);
+    border: 1px solid var(--catalog-control-line, #999);
     border-radius: 8px;
 }
 
@@ -80,5 +100,9 @@ dialog label { margin-bottom: 10px; }
 #form-error:empty { display: none; }
 
 #lookup-editor { width: min(680px, 94vw); }
-.lookup-list-wrap { max-height: 300px; overflow: auto; margin-bottom: 14px; border: 1px solid #ccc; border-radius: 5px; }
-#status.error, #lookup-status.error { color: #a40000; font-weight: 600; }
+.lookup-list-wrap { max-height: 300px; overflow: auto; margin-bottom: 14px; border: 1px solid var(--catalog-line, #ccc); border-radius: 5px; }
+#status.error, #lookup-status.error,
+:root[data-surface="web"] :is(#form-error, #access-error):not(:empty) {
+    color: var(--catalog-error, #a40000);
+    font-weight: 600;
+}
