@@ -106,3 +106,30 @@ dialog label { margin-bottom: 10px; }
     color: var(--catalog-error, #a40000);
     font-weight: 600;
 }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    :root[data-surface="web"] button.primary:enabled {
+        position: relative;
+        overflow: hidden;
+        transition: background-color 170ms ease, box-shadow 170ms ease;
+    }
+
+    :root[data-surface="web"] button.primary:enabled:hover {
+        box-shadow: 0 4px 15px #f2b84b38;
+    }
+
+    :root[data-surface="web"] button.primary:enabled:hover::after {
+        position: absolute;
+        inset: -35% auto -35% -55%;
+        width: 42%;
+        content: "";
+        background: linear-gradient(90deg, transparent, #fff4d699, transparent);
+        animation: inspection-light 500ms cubic-bezier(.15, .55, .4, 1) both;
+        pointer-events: none;
+    }
+}
+
+@keyframes inspection-light {
+    from { transform: translateX(0) skewX(-26deg); }
+    to { transform: translateX(425%) skewX(-26deg); }
+}
