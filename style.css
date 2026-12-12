@@ -6,7 +6,7 @@
 }
 
 
-:root[data-surface="web"] {
+:root {
     color-scheme: dark;
     --catalog-bg: #111417;
     --catalog-panel: #1c2228;
@@ -79,7 +79,7 @@ button:disabled { cursor: default; opacity: .55; }
 table { width: 100%; border-collapse: collapse; background: var(--catalog-panel, white); }
 th, td { padding: 10px; border-bottom: 1px solid var(--catalog-line, #ddd); text-align: left; }
 th { background: var(--catalog-raised, #eee); font-size: 14px; }
-:root[data-surface="web"] tbody tr:hover { background: var(--catalog-raised); }
+:root tbody tr:hover { background: var(--catalog-raised); }
 td:last-child { white-space: nowrap; }
 td.actions { display: table-cell; }
 td.actions button + button { margin-left: 6px; }
@@ -102,23 +102,23 @@ dialog label { margin-bottom: 10px; }
 #lookup-editor { width: min(680px, 94vw); }
 .lookup-list-wrap { max-height: 300px; overflow: auto; margin-bottom: 14px; border: 1px solid var(--catalog-line, #ccc); border-radius: 5px; }
 #status.error, #lookup-status.error,
-:root[data-surface="web"] :is(#form-error, #access-error):not(:empty) {
+:root :is(#form-error, #access-error):not(:empty) {
     color: var(--catalog-error, #a40000);
     font-weight: 600;
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    :root[data-surface="web"] button.primary:enabled {
+    :root button.primary:enabled {
         position: relative;
         overflow: hidden;
         transition: background-color 170ms ease, box-shadow 170ms ease;
     }
 
-    :root[data-surface="web"] button.primary:enabled:hover {
+    :root button.primary:enabled:hover {
         box-shadow: 0 4px 15px #f2b84b38;
     }
 
-    :root[data-surface="web"] button.primary:enabled:hover::after {
+    :root button.primary:enabled:hover::after {
         position: absolute;
         inset: -35% auto -35% -55%;
         width: 42%;
@@ -134,12 +134,12 @@ dialog label { margin-bottom: 10px; }
     to { transform: translateX(425%) skewX(-26deg); }
 }
 
-:root[data-surface="web"] #cars .actions > button:enabled {
+:root #cars .actions > button:enabled {
     position: relative;
     transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
 }
 
-:root[data-surface="web"] #cars .actions > button:first-of-type:enabled::after {
+:root #cars .actions > button:first-of-type:enabled::after {
     position: absolute;
     inset: auto 5px 2px;
     height: 2px;
@@ -151,31 +151,31 @@ dialog label { margin-bottom: 10px; }
     pointer-events: none;
 }
 
-:root[data-surface="web"] #cars .actions > button:first-of-type:enabled:is(:hover, :focus-visible)::after {
+:root #cars .actions > button:first-of-type:enabled:is(:hover, :focus-visible)::after {
     transform: scaleX(1);
 }
 
-:root[data-surface="web"] #cars .actions > button:last-of-type:enabled:is(:hover, :focus-visible) {
+:root #cars .actions > button:last-of-type:enabled:is(:hover, :focus-visible) {
     background: #2f2228;
     border-color: #bd6064;
     box-shadow: inset 0 0 0 1px #bd60642e;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :root[data-surface="web"] #cars .actions > button:enabled,
-    :root[data-surface="web"] #cars .actions > button:first-of-type:enabled::after {
+    :root #cars .actions > button:enabled,
+    :root #cars .actions > button:first-of-type:enabled::after {
         transition: none;
     }
 }
 
-:root[data-surface="web"] {
+:root {
     background-image:
         radial-gradient(ellipse 740px 490px at 12% 0%, #30271b, transparent 76%),
         radial-gradient(ellipse 800px 510px at 100% 1%, #18252d, transparent 78%);
     background-repeat: no-repeat;
 }
 
-:root[data-surface="web"] header h1::after {
+:root header h1::after {
     display: block;
     width: 52px;
     height: 2px;
@@ -185,66 +185,66 @@ dialog label { margin-bottom: 10px; }
     content: "";
 }
 
-:root[data-surface="web"] #search {
+:root #search {
     background-color: #22292f;
 }
 
-:root[data-surface="web"] .table-wrap table {
+:root .table-wrap table {
     background-color: #181d21;
 }
 
-:root[data-surface="web"] #cars tr:nth-child(even):not(:hover) {
+:root #cars tr:nth-child(even):not(:hover) {
     background-color: #1c2226;
 }
 
-:root[data-surface="web"] {
+:root {
     --catalog-headings: "Exo 2", system-ui, sans-serif;
     font-family: "Golos Text", system-ui, sans-serif;
 }
 
-:root[data-surface="web"] :is(h1, h2, th, #search label, .catalog-count strong) {
+:root :is(h1, h2, th, #search label, .catalog-count strong) {
     font-family: var(--catalog-headings);
     font-weight: 650;
 }
 
-:root[data-surface="web"] :is(button, .download-windows) {
+:root :is(button, .download-windows) {
     font-weight: 600;
 }
 
-:root[data-surface="web"] :is(input, select) {
+:root :is(input, select) {
     font-weight: 500;
 }
 
-:root[data-surface="web"] #cars td {
+:root #cars td {
     font-variant-numeric: tabular-nums;
 }
 
-:root[data-surface="web"] #search label,
-:root[data-surface="web"] th {
+:root #search label,
+:root th {
     font-size: 15px;
     color: #e4e6e8;
 }
 
-:root[data-surface="web"] #search :is(input, select) {
+:root #search :is(input, select) {
     background-color: #151a1f;
 }
 
-:root[data-surface="web"] #cars td {
+:root #cars td {
     font-size: 14px;
 }
 
-:root[data-surface="web"] #cars td:nth-child(2),
-:root[data-surface="web"] #cars td:nth-child(3) {
+:root #cars td:nth-child(2),
+:root #cars td:nth-child(3) {
     font-weight: 600;
     color: var(--catalog-text);
 }
 
-:root[data-surface="web"] .table-wrap :is(th, td):nth-child(5) {
+:root .table-wrap :is(th, td):nth-child(5) {
     text-align: right;
     padding-inline-end: 20px;
 }
 
-:root[data-surface="web"] .catalog-bar {
+:root .catalog-bar {
     flex-wrap: wrap;
     margin-bottom: 10px;
 }

@@ -2,9 +2,10 @@
 <html lang="ru">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src file:; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src file:; font-src file:; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Каталог автомобилей</title>
+    <link rel="stylesheet" href="web/fonts/fonts.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -56,12 +57,16 @@
             <button type="reset">Сбросить</button>
         </form>
         <div class="catalog-bar">
-            <p id="status" role="status">Загрузка интерфейса…</p>
+            <div id="catalog-count" class="catalog-count" role="status" aria-atomic="true">
+                <strong>—</strong>
+                <span>Загрузка каталога</span>
+            </div>
             <div class="actions">
                 <button id="open-lookups" type="button">Справочники</button>
                 <button id="add" class="primary" type="button" disabled>Добавить автомобиль</button>
             </div>
         </div>
+        <p id="status" class="catalog-notice" role="status"></p>
         <div class="table-wrap">
             <table aria-label="Автомобили">
                 <thead>

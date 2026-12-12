@@ -35,17 +35,10 @@ const rendererName = asset("renderer", "js", renderer);
 const adapterName = asset(api ? "api-client" : "demo", "js", adapter);
 
 html = html
-    .replace('<html lang="ru">', '<html lang="ru" data-surface="web">')
-    .replace("default-src 'none'; style-src file:; form-action 'none'", policy)
+    .replace("default-src 'none'; style-src file:; font-src file:; form-action 'none'", policy)
+    .replace('    <link rel="stylesheet" href="web/fonts/fonts.css">\n', "")
     .replace('href="style.css"', `href="./${stylesName}"`)
     .replace('</head>', `${api ? `    <meta name="catalog-api" content="${api}">\n` : ""}    <script defer src="./${adapterName}"></script>\n    <script defer src="./${rendererName}"></script>\n</head>`)
-    .replace('<p id="status" role="status">Загрузка интерфейса…</p>',
-        `<div id="catalog-count" class="catalog-count" role="status" aria-atomic="true">
-                <strong>—</strong>
-                <span>Загрузка каталога</span>
-            </div>`)
-    .replace('<div class="table-wrap">',
-        '<p id="status" class="catalog-notice" role="status"></p>\n        <div class="table-wrap">')
     .replace('<button id="exit" type="button">Выход</button>',
         `<a class="download-windows" href="${download}">Скачать версию для Windows</a>`);
 
