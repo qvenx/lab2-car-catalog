@@ -133,3 +133,37 @@ dialog label { margin-bottom: 10px; }
     from { transform: translateX(0) skewX(-26deg); }
     to { transform: translateX(425%) skewX(-26deg); }
 }
+
+:root[data-surface="web"] #cars .actions > button:enabled {
+    position: relative;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+:root[data-surface="web"] #cars .actions > button:first-of-type:enabled::after {
+    position: absolute;
+    inset: auto 5px 2px;
+    height: 2px;
+    background: #79b68f;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 230ms cubic-bezier(.15, .55, .4, 1);
+    pointer-events: none;
+}
+
+:root[data-surface="web"] #cars .actions > button:first-of-type:enabled:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+}
+
+:root[data-surface="web"] #cars .actions > button:last-of-type:enabled:is(:hover, :focus-visible) {
+    background: #2f2228;
+    border-color: #bd6064;
+    box-shadow: inset 0 0 0 1px #bd60642e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root[data-surface="web"] #cars .actions > button:enabled,
+    :root[data-surface="web"] #cars .actions > button:first-of-type:enabled::after {
+        transition: none;
+    }
+}
